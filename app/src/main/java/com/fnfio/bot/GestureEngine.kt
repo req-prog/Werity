@@ -33,7 +33,7 @@ class GestureEngine(private val svc: AccessibilityService) {
     @Volatile private var running = false
     @Volatile private var inFlight = false
     private var tapX = FloatArray(4)
-    private var tapY = 0f
+    private var tapY = FloatArray(4)
     private var cfgVer = -1
 
     private val tickRunnable = Runnable { tick() }
@@ -90,7 +90,7 @@ class GestureEngine(private val svc: AccessibilityService) {
         }
     }
 
-    private fun path(i: Int): Path = Path().apply { moveTo(tapX[i], tapY) }
+    private fun path(i: Int): Path = Path().apply { moveTo(tapX[i], tapY[i]) }
 
     private fun tick() {
         if (inFlight) return

@@ -13,18 +13,19 @@ import android.widget.TextView
 object Ui {
     private class S(val title: String, val key: String, val min: Float, val max: Float, val step: Float)
 
-    private val SLIDERS = listOf(
-        S("Рецепторы: X первой дорожки, % ширины", "laneX0", 30f, 95f, 0.1f),
-        S("Рецепторы: шаг между дорожками, %", "laneStep", 4f, 14f, 0.05f),
-        S("Рецепторы: Y, % высоты", "recY", 3f, 97f, 0.1f),
-        S("Размер стрелки, % ширины", "arrow", 4f, 14f, 0.05f),
-        S("Тап: X первой зоны, %", "tapX0", 3f, 97f, 0.5f),
-        S("Тап: шаг между зонами, %", "tapStep", 3f, 40f, 0.5f),
-        S("Тап: Y, % высоты", "tapY", 3f, 97f, 0.5f),
-        S("Компенсация задержки, мс", "lat", 0f, 250f, 5f),
-        S("Порог совпадения цвета, %", "match", 10f, 90f, 5f),
-        S("Мин. насыщенность цвета, %", "sat", 10f, 90f, 5f),
-        S("Мин. яркость цвета, %", "vmin", 10f, 90f, 5f)
+    private val NAMES = listOf("лево", "низ", "верх", "право")
+
+    private val SLIDERS: List<S> = listOf(
+        S("Рецепторы: X первой дорожки, % ширины", "laneX0", 0f, 100f, 0.1f),
+        S("Рецепторы: шаг между дорожками, %", "laneStep", 2f, 30f, 0.05f),
+        S("Рецепторы: Y, % высоты", "recY", 0f, 100f, 0.1f),
+        S("Размер стрелки, % ширины", "arrow", 2f, 30f, 0.05f)
+    ) + (0..3).map { S("Касание «${NAMES[it]}»: X, %", "tapX$it", 0f, 100f, 0.25f) } +
+        (0..3).map { S("Касание «${NAMES[it]}»: Y, %", "tapY$it", 0f, 100f, 0.25f) } + listOf(
+        S("Компенсация задержки, мс", "lat", 0f, 300f, 5f),
+        S("Порог совпадения цвета, %", "match", 5f, 100f, 5f),
+        S("Мин. насыщенность цвета, %", "sat", 0f, 100f, 5f),
+        S("Мин. яркость цвета, %", "vmin", 0f, 100f, 5f)
     )
 
     private fun label(ctx: Context, t: String): TextView = TextView(ctx).apply {

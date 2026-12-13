@@ -210,9 +210,9 @@ class BotAccessibilityService : AccessibilityService() {
                 p.color = Color.CYAN
                 for (t in Geometry.TAIL) c.drawCircle(g.recX[i], g.probeY(t), 6f, p)
                 p.color = Color.RED
-                c.drawCircle(g.tapX[i], g.tapY, 28f, p)
-                c.drawLine(g.tapX[i] - 28f, g.tapY, g.tapX[i] + 28f, g.tapY, p)
-                c.drawLine(g.tapX[i], g.tapY - 28f, g.tapX[i], g.tapY + 28f, p)
+                c.drawCircle(g.tapX[i], g.tapY[i], 28f, p)
+                c.drawLine(g.tapX[i] - 28f, g.tapY[i], g.tapX[i] + 28f, g.tapY[i], p)
+                c.drawLine(g.tapX[i], g.tapY[i] - 28f, g.tapX[i], g.tapY[i] + 28f, p)
             }
         }
     }

@@ -25,8 +25,8 @@ class Geometry(cfg: Config, val sw: Int, val sh: Int) {
     val recY: Float = cfg.get("recY") / 100f * sh
     private val dir: Float = if (cfg.get("down") > 0.5f) -1f else 1f
     val recX = FloatArray(4) { (cfg.get("laneX0") + it * cfg.get("laneStep")) / 100f * sw }
-    val tapX = FloatArray(4) { (cfg.get("tapX0") + it * cfg.get("tapStep")) / 100f * sw }
-    val tapY: Float = cfg.get("tapY") / 100f * sh
+    val tapX = FloatArray(4) { cfg.get("tapX$it") / 100f * sw }
+    val tapY = FloatArray(4) { cfg.get("tapY$it") / 100f * sh }
 
     fun probeY(d: Float): Float = (recY + dir * d * size).coerceIn(0f, sh - 1f)
 
