@@ -4,6 +4,7 @@ package com.fnfio.bot
 object Bot {
     @Volatile var enabled = false
     @Volatile var showMarkers = false
+    @Volatile var calibrator: Calibrator? = null
     @Volatile var configVersion = 0
 
     /** Вызывается при любом изменении настроек. */

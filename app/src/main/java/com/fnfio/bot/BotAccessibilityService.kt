@@ -75,6 +75,39 @@ class BotAccessibilityService : AccessibilityService() {
         toggle?.text = if (Bot.enabled) "■ СТОП" else "▶ СТАРТ"
     }
 
+    /** Автонастройка: 6 секунд смотрим на идущие ноты и по ним ставим дорожки, линию и кнопки. */
+    fun startCalibration() {
+        if (Bot.enabled) {
+            Toast.makeText(this, "Сначала останови бота (■ СТОП)", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (CaptureService.instance == null) {
+            Toast.makeText(this, "Сначала запусти захват экрана в приложении fnfio", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (Bot.calibrator != null) return
+        if (settings != null) toggleSettings() // метки не должны попасть в кадр
+        val cfg = Config(this)
+        CaptureService.instance?.reconfigure()
+        Bot.calibrator = Calibrator(cfg.get("sat") / 100f, cfg.get("vmin") / 100f, cfg.get("down") > 0.5f)
+        Toast.makeText(
+            this,
+            "Автонастройка 6 секунд. Должна идти песня с нотами; лучше играй сам — попадая в ноты.",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    /** Применяет результат автонастройки и открывает метки, чтобы можно было проверить глазами. */
+    fun onCalibrated(r: Calibrator.Result) {
+        if (r.values.isNotEmpty()) {
+            val cfg = Config(this)
+            for ((k, v) in r.values) cfg.set(k, v)
+            Bot.configChanged()
+        }
+        Toast.makeText(this, r.message, Toast.LENGTH_LONG).show()
+        if (settings == null) toggleSettings()
+    }
+
     private fun addPanel() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -91,11 +124,14 @@ class BotAccessibilityService : AccessibilityService() {
         val handle = tv("✥")
         val tg = tv("▶ СТАРТ")
         val cog = tv("⚙")
+        val cal = tv("🎯")
         toggle = tg
         tg.setOnClickListener { setBot(!Bot.enabled) }
+        cal.setOnClickListener { startCalibration() }
         cog.setOnClickListener { if (!Bot.enabled) toggleSettings() }
         row.addView(handle)
         row.addView(tg)
+        row.addView(cal)
         row.addView(cog)
 
         val lp = WindowManager.LayoutParams(

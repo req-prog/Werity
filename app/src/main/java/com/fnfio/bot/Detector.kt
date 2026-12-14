@@ -3,6 +3,8 @@ package com.fnfio.bot
 import android.content.Context
 import android.graphics.Color
 import android.media.Image
+import android.os.Handler
+import android.os.Looper
 import java.nio.ByteBuffer
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -38,8 +40,8 @@ class Detector(ctx: Context) {
     private val hsv = FloatArray(3)
 
     // оттенки стрелок ванильного FNF: фиолетовая, голубая, зелёная, красная
-    private val hueC = floatArrayOf(320f, 180f, 117f, 358f)
-    private val hueT = floatArrayOf(24f, 20f, 24f, 18f)
+    private val hueC = Hues.C
+    private val hueT = Hues.T
 
     private var active = false
     private var cfgVer = -1
@@ -118,6 +120,18 @@ class Detector(ctx: Context) {
     }
 
     fun onFrame(img: Image, screenW: Int, screenH: Int) {
+        // автонастройка: кадры идут в Calibrator, бот в это время не играет
+        val cal = Bot.calibrator
+        if (cal != null) {
+            val pl = img.planes[0]
+            val done = cal.addFrame(pl.buffer, pl.rowStride, pl.pixelStride, img.width, img.height, System.nanoTime())
+            if (done) {
+                Bot.calibrator = null
+                val result = cal.finish()
+                Handler(Looper.getMainLooper()).post { BotAccessibilityService.instance?.onCalibrated(result) }
+            }
+            return
+        }
         val engine = BotAccessibilityService.instance?.engine
         if (!Bot.enabled || engine == null) {
             if (active) { active = false; resetState() }
